@@ -42,13 +42,13 @@
         "@graphql-codegen/cli": "^8.0.0",
         "@graphql-codegen/typescript-graphql-request": "^8.0.2",
         "@graphql-codegen/typescript-operations": "^7.0.4",
-        "@trivago/prettier-plugin-sort-imports": "^6.0.2",
-        "@types/react": "^19.2.14",
+        "@trivago/prettier-plugin-sort-imports": "^6.1.2",
+        "@types/react": "^19.3.3",
         "@types/styled-components": "^5.1.36",
         "eslint": "^10.16.0",
         "eslint-config-next": "^16.5.1",
         "pagefind": "^1.4.0",
-        "prettier": "^3.8.1",
+        "prettier": "^3.10.2",
         "typescript": "^5.9.3"
     }
 }
