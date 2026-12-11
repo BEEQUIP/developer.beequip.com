@@ -24,9 +24,9 @@
     },
     "packageManager": "pnpm@10.28.2",
     "dependencies": {
-        "@fortawesome/fontawesome-svg-core": "^7.2.0",
-        "@fortawesome/free-solid-svg-icons": "^7.2.0",
-        "@fortawesome/react-fontawesome": "^3.2.0",
+        "@fortawesome/fontawesome-svg-core": "^7.3.1",
+        "@fortawesome/free-solid-svg-icons": "^7.3.1",
+        "@fortawesome/react-fontawesome": "^3.5.0",
         "graphql": "^17.1.0",
         "graphql-request": "^7.4.0",
         "graphql-tag": "^2.13.0",
@@ -35,7 +35,7 @@
         "nextra-theme-docs": "^4.6.1",
         "react": "^19.2.4",
         "react-dom": "^19.2.4",
-        "swr": "^2.4.1"
+        "swr": "^2.5.1"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
