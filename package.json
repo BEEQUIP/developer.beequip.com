@@ -44,7 +44,6 @@
         "@graphql-codegen/typescript-operations": "^7.0.4",
         "@trivago/prettier-plugin-sort-imports": "^6.1.2",
         "@types/react": "^19.3.3",
-        "@types/styled-components": "^5.1.36",
         "eslint": "^10.16.0",
         "eslint-config-next": "^16.5.1",
         "pagefind": "^1.6.0",
