@@ -20,7 +20,7 @@
     "author": "Beequip <info@beequip.com>",
     "license": "MIT",
     "engines": {
-        "node": ">=22"
+        "node": "26.x"
     },
     "packageManager": "pnpm@10.28.2",
     "dependencies": {
