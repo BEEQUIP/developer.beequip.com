@@ -1,28 +1,8 @@
-import { GraphQLClient, RequestOptions } from 'graphql-request'
+import { GraphQLClient, type RequestOptions } from 'graphql-request'
 import gql from 'graphql-tag'
 
 export type Maybe<T> = T | null
 export type InputMaybe<T> = Maybe<T>
-export type Exact<T extends { [key: string]: unknown }> = {
-    [K in keyof T]: T[K]
-}
-export type MakeOptional<T, K extends keyof T> = Omit<T, K> & {
-    [SubKey in K]?: Maybe<T[SubKey]>
-}
-export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & {
-    [SubKey in K]: Maybe<T[SubKey]>
-}
-export type MakeEmpty<
-    T extends { [key: string]: unknown },
-    K extends keyof T,
-> = { [_ in K]?: never }
-export type Incremental<T> =
-    | T
-    | {
-          [P in keyof T]?: P extends ' $fragmentName' | '__typename'
-              ? T[P]
-              : never
-      }
 type GraphQLClientRequestHeaders = RequestOptions['requestHeaders']
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
@@ -31,11 +11,11 @@ export type Scalars = {
     Boolean: { input: boolean; output: boolean }
     Int: { input: number; output: number }
     Float: { input: number; output: number }
-    Currency: { input: any; output: any }
-    Date: { input: any; output: any }
-    DateTime: { input: any; output: any }
-    ISO8601DateTime: { input: any; output: any }
-    Upload: { input: any; output: any }
+    Currency: { input: unknown; output: unknown }
+    Date: { input: unknown; output: unknown }
+    DateTime: { input: unknown; output: unknown }
+    ISO8601DateTime: { input: unknown; output: unknown }
+    Upload: { input: unknown; output: unknown }
 }
 
 /** Properties for accepting terms */
@@ -65,6 +45,7 @@ export enum AttachmentTopicTypeEnum {
 export enum AttachmentTypeEnum {
     AnnuitySchedule = 'AnnuitySchedule',
     Appraisal = 'Appraisal',
+    ApprovalAgreement = 'ApprovalAgreement',
     BankStatement = 'BankStatement',
     BankTransaction = 'BankTransaction',
     BkrCheck = 'BkrCheck',
@@ -85,6 +66,7 @@ export enum AttachmentTypeEnum {
     EarlyBuyoutConsent = 'EarlyBuyoutConsent',
     EarlyBuyoutProposal = 'EarlyBuyoutProposal',
     EuroPermit = 'EuroPermit',
+    ExternalSourceObjectPhotos = 'ExternalSourceObjectPhotos',
     Financials = 'Financials',
     Fundflow = 'Fundflow',
     GeneralLienWaver = 'GeneralLienWaver',
@@ -98,14 +80,15 @@ export enum AttachmentTypeEnum {
     Invoice = 'Invoice',
     KvoContractTransferAnnouncement = 'KvoContractTransferAnnouncement',
     KvoOriginalContract = 'KvoOriginalContract',
+    LeaseCoverPhoto = 'LeaseCoverPhoto',
     LienWaverForm = 'LienWaverForm',
     OperationalLeaseRulingDecision = 'OperationalLeaseRulingDecision',
     OriginalInvoice = 'OriginalInvoice',
     PackingSlip = 'PackingSlip',
     PaymentConfirmation = 'PaymentConfirmation',
     PaymentConfirmationDownPaymentToVendor = 'PaymentConfirmationDownPaymentToVendor',
-    PaymentGroupOverview = 'PaymentGroupOverview',
-    PaymentOverview = 'PaymentOverview',
+    PaymentGroupOverviewProforma = 'PaymentGroupOverviewProforma',
+    PaymentOverviewProforma = 'PaymentOverviewProforma',
     PictureCertification = 'PictureCertification',
     PictureExterior = 'PictureExterior',
     PictureIdentification = 'PictureIdentification',
@@ -219,12 +202,38 @@ export enum BankTransactionsRequirementTrafficLightEnum {
     Red = 'red',
 }
 
+/** Properties for CalculateIndicativeSuggestion and CalculateIndicativeLease */
+export type CalculateIndicativeLeaseInput = {
+    /** Amount that customer pays when transferring ownership of object */
+    balloonPayment: Scalars['Currency']['input']
+    /** ID of the category to which the object belongs */
+    categoryId: Scalars['ID']['input']
+    /** Amount that customer pays up-front when the object is bought */
+    downPayment: Scalars['Currency']['input']
+    /** Token of the intermediary, used to apply intermediary settings */
+    intermediaryToken?: InputMaybe<Scalars['String']['input']>
+    /** Specifies whether object is new or used */
+    objectUsed: Scalars['Boolean']['input']
+    /** Construction date of the object */
+    objectYear: Scalars['Int']['input']
+    /** Amount that the object will be bought for */
+    purchasePrice: Scalars['Currency']['input']
+    /** Suggestion type when requesting a suggestion */
+    suggestionType?: InputMaybe<LeaseSuggestedTypeEnum>
+    /** Tenor of the lease in months */
+    tenor: Scalars['Int']['input']
+    /** Specifies the type of financing */
+    typeOfFinance?: InputMaybe<TypeOfFinanceEnum>
+}
+
 /** Properties for (re)calculating a lease group */
 export type CalculateLeaseGroupInput = {
     /** Amount that customer pays when transferring ownership of object, optional when using monthlyBudget */
     balloonPayment?: InputMaybe<Scalars['Currency']['input']>
     /** ID of the category to which the object belongs */
     categoryId?: InputMaybe<Scalars['ID']['input']>
+    /** Chamber of Commerce number of the organisation, for use without an existing deal or lease */
+    cocNumber?: InputMaybe<Scalars['String']['input']>
     /** Specifies the fixed contribution the intermediary wants to make, to use intermediary contribution for this deal */
     customIntermediaryFixedContribution?: InputMaybe<
         Scalars['Currency']['input']
@@ -293,6 +302,8 @@ export type CalculateLeaseInput = {
     balloonPayment?: InputMaybe<Scalars['Currency']['input']>
     /** ID of the category to which the object belongs */
     categoryId?: InputMaybe<Scalars['ID']['input']>
+    /** Chamber of Commerce number of the organisation, for use without an existing deal or lease */
+    cocNumber?: InputMaybe<Scalars['String']['input']>
     /** Specifies the fixed contribution the intermediary wants to make, to use intermediary contribution for this deal */
     customIntermediaryFixedContribution?: InputMaybe<
         Scalars['Currency']['input']
@@ -372,9 +383,8 @@ export enum CancelDealReasonEnum {
 
 /** Properties for getting category suggestions */
 export type CategorySuggestionsInput = {
-    includeInactiveCategories?: InputMaybe<Scalars['Boolean']['input']>
-    objectBrand: Scalars['String']['input']
-    objectType: Scalars['String']['input']
+    objectBrand?: InputMaybe<Scalars['String']['input']>
+    objectType?: InputMaybe<Scalars['String']['input']>
 }
 
 /** Possible status type for the CategorySuggestions query */
@@ -709,7 +719,6 @@ export type CreateDealInput = {
     intermediaryToken?: InputMaybe<Scalars['String']['input']>
     leases?: InputMaybe<Array<CreateLeaseInput>>
     marketingOptions?: InputMaybe<MarketingOptions>
-    state?: InputMaybe<DealStatesEnum>
 }
 
 export type CreateIndicationInput = {
@@ -736,7 +745,7 @@ export type CreateLeaseGroupInput = {
     dealId?: InputMaybe<Scalars['ID']['input']>
     /** Amount that customer pays up-front when the object is bought, optional when using monthlyBudget */
     downPayment?: InputMaybe<Scalars['Currency']['input']>
-    /** Amount that the customer pays up-front to the vender when the object is bought. */
+    /** Amount that the customer pays up-front to the vendor when the object is bought. */
     downPaymentToVendor?: InputMaybe<Scalars['Currency']['input']>
     /** Specifies whether intermediary wants to receive a fee */
     intermediaryFeeEnabledByIntermediary?: InputMaybe<
@@ -750,6 +759,8 @@ export type CreateLeaseGroupInput = {
     marketValue?: InputMaybe<Scalars['Currency']['input']>
     /** Amount that the customer is willing to pay per month for object, will be used to calculate purchasePrice */
     monthlyBudget?: InputMaybe<Scalars['Currency']['input']>
+    /** Specifies the type of monthly budget suggestion which is automatically applied */
+    monthlyBudgetSuggestionType?: InputMaybe<LeaseMonthlyBudgetSuggestedTypeEnum>
     /** Specifies the estimated amount of kilometers or hours that object will be used every year */
     objectAnnualUsage?: InputMaybe<Scalars['Int']['input']>
     /** Axle configuration for the object */
@@ -786,6 +797,8 @@ export type CreateLeaseGroupInput = {
     typeOfFinance?: InputMaybe<TypeOfFinanceEnum>
     /** Specifies whether up-front VAT should be financed in a short-term loan */
     vatFinancingEnabled?: InputMaybe<Scalars['Boolean']['input']>
+    /** Amount of the vehicle purchase tax (BPM) */
+    vehiclePurchaseTax?: InputMaybe<Scalars['Currency']['input']>
     /** Specifies the vendor by CoC-number where the object will be bought */
     vendorOrganizationCoc?: InputMaybe<Scalars['String']['input']>
     /** Specifies whether object will be rented out to others */
@@ -827,7 +840,7 @@ export type CreateLeaseInput = {
     dealId?: InputMaybe<Scalars['ID']['input']>
     /** Amount that customer pays up-front when the object is bought, optional when using monthlyBudget */
     downPayment?: InputMaybe<Scalars['Currency']['input']>
-    /** Amount that the customer pays up-front to the vender when the object is bought. */
+    /** Amount that the customer pays up-front to the vendor when the object is bought. */
     downPaymentToVendor?: InputMaybe<Scalars['Currency']['input']>
     /** Specifies whether intermediary wants to receive a fee */
     intermediaryFeeEnabledByIntermediary?: InputMaybe<
@@ -841,6 +854,8 @@ export type CreateLeaseInput = {
     marketValue?: InputMaybe<Scalars['Currency']['input']>
     /** Amount that the customer is willing to pay per month for object, will be used to calculate purchasePrice */
     monthlyBudget?: InputMaybe<Scalars['Currency']['input']>
+    /** Specifies the type of monthly budget suggestion which is automatically applied */
+    monthlyBudgetSuggestionType?: InputMaybe<LeaseMonthlyBudgetSuggestedTypeEnum>
     /** Specifies the estimated amount of kilometers or hours that object will be used every year */
     objectAnnualUsage?: InputMaybe<Scalars['Int']['input']>
     /** Axle configuration for the object */
@@ -875,6 +890,8 @@ export type CreateLeaseInput = {
     typeOfFinance?: InputMaybe<TypeOfFinanceEnum>
     /** Specifies whether up-front VAT should be financed in a short-term loan */
     vatFinancingEnabled?: InputMaybe<Scalars['Boolean']['input']>
+    /** Amount of the vehicle purchase tax (BPM) */
+    vehiclePurchaseTax?: InputMaybe<Scalars['Currency']['input']>
     /** Specifies the vendor by CoC-number where the object will be bought */
     vendorOrganizationCoc?: InputMaybe<Scalars['String']['input']>
     /** Specifies whether object will be rented out to others */
@@ -891,10 +908,21 @@ export type CreateUboStatementInput = {
     dealId: Scalars['ID']['input']
 }
 
+export enum CreditInvoiceStatusEnum {
+    FullyApplied = 'fully_applied',
+    Open = 'open',
+    PendingApproval = 'pending_approval',
+    Rejected = 'rejected',
+    Unknown = 'unknown',
+    Voided = 'voided',
+}
+
 export enum CreditInvoiceTypeEnum {
     Activation = 'activation',
     ChangeCollectionDay = 'change_collection_day',
     ChangeLessee = 'change_lessee',
+    Dissolvement = 'dissolvement',
+    DissolvementPenalty = 'dissolvement_penalty',
     EarlyBuyout = 'early_buyout',
     IncreasedFirstAnnuity = 'increased_first_annuity',
     KvoDepot = 'kvo_depot',
@@ -931,7 +959,7 @@ export enum DealAggregationFieldEnum {
     CustomerUserId = 'customer_user_id',
     ExternalSource = 'external_source',
     FirstPaymentStatus = 'first_payment_status',
-    InLifeState = 'in_life_state',
+    HarmonizedCustomerState = 'harmonized_customer_state',
     IndicationSentAt = 'indication_sent_at',
     IntermediaryId = 'intermediary_id',
     IntermediaryState = 'intermediary_state',
@@ -939,11 +967,7 @@ export enum DealAggregationFieldEnum {
     IntermediaryUserId = 'intermediary_user_id',
     LaneType = 'lane_type',
     LastEventAt = 'last_event_at',
-    LeaseEarlyBuyoutProposalExpiresOn = 'lease_early_buyout_proposal_expires_on',
-    LeaseEndOfLifeStates = 'lease_end_of_life_states',
-    LeaseInLifeStates = 'lease_in_life_states',
     LeaseOfficer = 'lease_officer',
-    LeasePaidOffAt = 'lease_paid_off_at',
     LeasePlannedEndOn = 'lease_planned_end_on',
     LeaseStates = 'lease_states',
     MonthlyBudget = 'monthly_budget',
@@ -982,6 +1006,8 @@ export type DealFilterInput = {
     customerOrganizationIds?: InputMaybe<Array<Scalars['ID']['input']>>
     /** Filter deals on given external source(s) */
     externalSources?: InputMaybe<Array<DealExternalSourceEnum>>
+    /** Filter deals on given harmonized state(s) */
+    harmonizedStates?: InputMaybe<Array<DealHarmonizedStatesEnum>>
     /** Filter deals on given intermediary state(s) */
     intermediaryStates?: InputMaybe<Array<IntermediaryDealStateEnum>>
     /** Filter deals the given intermediary users */
@@ -992,6 +1018,53 @@ export type DealFilterInput = {
     states?: InputMaybe<Array<DealStatesEnum>>
 }
 
+/** Harmonized states for the apply-for-lease and in-life processes. End-of-life process is not exposed. */
+export enum DealHarmonizedStatesEnum {
+    Active = 'active',
+    BoughtOffEarly = 'bought_off_early',
+    Calculation = 'calculation',
+    Cancelled = 'cancelled',
+    CompleteScheduled = 'complete_scheduled',
+    Completed = 'completed',
+    Complied = 'complied',
+    ConditionallyCompleted = 'conditionally_completed',
+    ContractSent = 'contract_sent',
+    Dissolved = 'dissolved',
+    DossierCompleted = 'dossier_completed',
+    EarlyBuyoutApproved = 'early_buyout_approved',
+    EarlyBuyoutPrepared = 'early_buyout_prepared',
+    EarlyBuyoutSent = 'early_buyout_sent',
+    HardKycApproved = 'hard_kyc_approved',
+    HardKycComplete = 'hard_kyc_complete',
+    IncompletelyRequested = 'incompletely_requested',
+    LesseeChangeCompleteScheduled = 'lessee_change_complete_scheduled',
+    LesseeChangePrepared = 'lessee_change_prepared',
+    LesseeChanged = 'lessee_changed',
+    LgdApproved = 'lgd_approved',
+    PaidOff = 'paid_off',
+    PayoutPrepared = 'payout_prepared',
+    PdApproved = 'pd_approved',
+    PdApprovedSoftKycComplete = 'pd_approved_soft_kyc_complete',
+    PdFinancialsNeeded = 'pd_financials_needed',
+    PdFinancialsNeededSoftKycComplete = 'pd_financials_needed_soft_kyc_complete',
+    PendingPayOff = 'pending_pay_off',
+    PendingRejection = 'pending_rejection',
+    Prospect = 'prospect',
+    QuoteApproved = 'quote_approved',
+    QuoteApprovedLegalRequired = 'quote_approved_legal_required',
+    QuoteComplete = 'quote_complete',
+    Rejected = 'rejected',
+    RenewalCompleteScheduled = 'renewal_complete_scheduled',
+    RenewalRequested = 'renewal_requested',
+    Renewed = 'renewed',
+    RequestStarted = 'request_started',
+    Requested = 'requested',
+    SignedContractApproved = 'signed_contract_approved',
+    SignedContractCompleted = 'signed_contract_completed',
+    SignedContractReceived = 'signed_contract_received',
+    SoftKycComplete = 'soft_kyc_complete',
+}
+
 /** Deal order direction fields */
 export enum DealOrderDirectionEnum {
     Asc = 'asc',
@@ -1000,11 +1073,22 @@ export enum DealOrderDirectionEnum {
 
 /** Deal order fields */
 export enum DealOrderFieldEnum {
+    CreatedAt = 'created_at',
+    HarmonizedState = 'harmonized_state',
     LastEventAt = 'last_event_at',
+    /** @deprecated Use lease_end_on */
     LeaseActualEndOn = 'lease_actual_end_on',
+    /** @deprecated Use lease_start_on */
     LeaseActualStartOn = 'lease_actual_start_on',
+    LeaseEndOn = 'lease_end_on',
+    /** @deprecated Use lease_end_on */
     LeasePlannedEndOn = 'lease_planned_end_on',
+    /** @deprecated Use lease_start_on */
     LeasePlannedStartOn = 'lease_planned_start_on',
+    LeaseStartOn = 'lease_start_on',
+    Reference = 'reference',
+    /** @deprecated Use harmonized_state */
+    State = 'state',
 }
 
 /** Deal order type */
@@ -1035,13 +1119,13 @@ export enum DealSigningTypeEnum {
 
 /** Deal states */
 export enum DealStatesEnum {
+    Active = 'active',
     BoughtOffEarly = 'bought_off_early',
     Calculation = 'calculation',
     Cancelled = 'cancelled',
     CompleteScheduled = 'complete_scheduled',
     Completed = 'completed',
     Complied = 'complied',
-    CompliedSoft4leaseExported = 'complied_soft4lease_exported',
     ConditionallyCompleted = 'conditionally_completed',
     ContractSent = 'contract_sent',
     Dissolved = 'dissolved',
@@ -1053,6 +1137,7 @@ export enum DealStatesEnum {
     HardKycApproved = 'hard_kyc_approved',
     HardKycComplete = 'hard_kyc_complete',
     IncompletelyRequested = 'incompletely_requested',
+    LesseeChangeCompleteScheduled = 'lessee_change_complete_scheduled',
     LesseeChangePrepared = 'lessee_change_prepared',
     LesseeChanged = 'lessee_changed',
     LgdApproved = 'lgd_approved',
@@ -1062,12 +1147,14 @@ export enum DealStatesEnum {
     PdApprovedSoftKycComplete = 'pd_approved_soft_kyc_complete',
     PdFinancialsNeeded = 'pd_financials_needed',
     PdFinancialsNeededSoftKycComplete = 'pd_financials_needed_soft_kyc_complete',
+    PendingPayOff = 'pending_pay_off',
     PendingRejection = 'pending_rejection',
     Prospect = 'prospect',
     QuoteApproved = 'quote_approved',
     QuoteApprovedLegalRequired = 'quote_approved_legal_required',
     QuoteComplete = 'quote_complete',
     Rejected = 'rejected',
+    RenewalCompleteScheduled = 'renewal_complete_scheduled',
     RenewalRequested = 'renewal_requested',
     Renewed = 'renewed',
     RenewedOrPaidOff = 'renewed_or_paid_off',
@@ -1076,15 +1163,16 @@ export enum DealStatesEnum {
     SignedContractApproved = 'signed_contract_approved',
     SignedContractCompleted = 'signed_contract_completed',
     SignedContractReceived = 'signed_contract_received',
-    Soft4leaseExported = 'soft4lease_exported',
     SoftKycComplete = 'soft_kyc_complete',
 }
 
 /** Properties for delete individual or all files of an attachment */
 export type DeleteAttachmentInput = {
+    /** Will become required */
+    attachmentToken?: InputMaybe<Scalars['String']['input']>
     filename?: InputMaybe<Scalars['String']['input']>
-    /** Authentication token of an Attachment */
-    token: Scalars['String']['input']
+    /** Authentication token, if not supplied the normal session user will be used. */
+    token?: InputMaybe<Scalars['String']['input']>
 }
 
 export type DownloadAnnuityScheduleInput = {
@@ -1098,6 +1186,8 @@ export type DownloadVatAnnuityScheduleInput = {
 }
 
 export type DownloadYearlyOverviewInput = {
+    /** Language of the document, defaults to the locale of the organization */
+    locale?: InputMaybe<Scalars['String']['input']>
     /** ID of the organization */
     organizationId: Scalars['ID']['input']
     year: Scalars['Int']['input']
@@ -1167,7 +1257,6 @@ export enum IntermediaryDealStateEnum {
     Completed = 'completed',
     ContractSent = 'contract_sent',
     ContractSigned = 'contract_signed',
-    Dissolved = 'dissolved',
     Prospect = 'prospect',
     Rejected = 'rejected',
     RequestStarted = 'request_started',
@@ -1230,6 +1319,23 @@ export enum InvoiceStateEnum {
     PartiallyPaid = 'partially_paid',
 }
 
+/** Valid Lease fields to aggregate on */
+export enum LeaseAggregationFieldEnum {
+    CreatedAt = 'created_at',
+    DealState = 'deal_state',
+    FirstPaymentStatus = 'first_payment_status',
+    HarmonizedCustomerState = 'harmonized_customer_state',
+    InvolvedRecoveryParties = 'involved_recovery_parties',
+    StartOn = 'start_on',
+    State = 'state',
+}
+
+/** Filter options for aggregations on leases */
+export type LeaseAggregationFilterInput = {
+    /** Filter aggregations on given fields */
+    fields: Array<LeaseAggregationFieldEnum>
+}
+
 export type LeaseBoundariesInput = {
     /** Amount that customer pays when transferring ownership of object, optional when using monthlyBudget */
     balloonPayment?: InputMaybe<Scalars['Currency']['input']>
@@ -1268,13 +1374,59 @@ export type LeaseBoundariesInput = {
 /** Filter options for leases */
 export type LeaseFilterInput = {
     customerOrganizationIds?: InputMaybe<Array<Scalars['ID']['input']>>
+    harmonizedStates?: InputMaybe<Array<LeaseHarmonizedStatesEnum>>
+    /** Filter leases by start_on within a preset period, use the buckets from the aggregation populate */
+    startOn?: InputMaybe<Scalars['String']['input']>
     states?: InputMaybe<Array<LeaseStatesEnum>>
+}
+
+/** Harmonized states for the apply-for-lease and in-life processes. End-of-life process is not exposed. */
+export enum LeaseHarmonizedStatesEnum {
+    Active = 'active',
+    BoughtOffEarly = 'bought_off_early',
+    Cancelled = 'cancelled',
+    CompleteScheduled = 'complete_scheduled',
+    Completed = 'completed',
+    Complied = 'complied',
+    ConditionallyCompleted = 'conditionally_completed',
+    ContractSent = 'contract_sent',
+    Dissolved = 'dissolved',
+    DossierCompleted = 'dossier_completed',
+    EarlyBuyoutApproved = 'early_buyout_approved',
+    EarlyBuyoutPrepared = 'early_buyout_prepared',
+    EarlyBuyoutSent = 'early_buyout_sent',
+    LesseeChangeCompleteScheduled = 'lessee_change_complete_scheduled',
+    LesseeChangePrepared = 'lessee_change_prepared',
+    LesseeChanged = 'lessee_changed',
+    PaidOff = 'paid_off',
+    PayoutPrepared = 'payout_prepared',
+    PendingPayOff = 'pending_pay_off',
+    PendingVatFinancingPayOff = 'pending_vat_financing_pay_off',
+    Processing = 'processing',
+    Rejected = 'rejected',
+    RenewalCompleteScheduled = 'renewal_complete_scheduled',
+    RenewalRequested = 'renewal_requested',
+    Renewed = 'renewed',
+    SignedContractApproved = 'signed_contract_approved',
+    SignedContractCompleted = 'signed_contract_completed',
+    SignedContractReceived = 'signed_contract_received',
+}
+
+/** Valid types for monthly budget suggested lease calculations */
+export enum LeaseMonthlyBudgetSuggestedTypeEnum {
+    EifFl = 'eif_fl',
+    HighPurchasePrice = 'high_purchase_price',
+    LowTenor = 'low_tenor',
+    Optimal = 'optimal',
 }
 
 /** Lease order fields */
 export enum LeaseOrderFieldEnum {
+    HarmonizedState = 'harmonized_state',
+    ObjectBrand = 'object_brand',
     PaidOutAt = 'paid_out_at',
     Reference = 'reference',
+    StartOn = 'start_on',
 }
 
 /** Lease order type */
@@ -1285,32 +1437,41 @@ export type LeaseOrderInput = {
 
 /** Lease states */
 export enum LeaseStatesEnum {
+    /** @deprecated Moved to harmonized states */
     BoughtOffEarly = 'bought_off_early',
     Cancelled = 'cancelled',
     CompleteScheduled = 'complete_scheduled',
     Completed = 'completed',
     Complied = 'complied',
-    CompliedSoft4leaseExported = 'complied_soft4lease_exported',
     ConditionallyCompleted = 'conditionally_completed',
     ContractSent = 'contract_sent',
+    /** @deprecated Moved to harmonized states */
     Dissolved = 'dissolved',
+    /** @deprecated Moved to harmonized states */
     DissolvementRequested = 'dissolvement_requested',
     DossierCompleted = 'dossier_completed',
+    /** @deprecated Moved to harmonized states */
     EarlyBuyoutApproved = 'early_buyout_approved',
+    /** @deprecated Moved to harmonized states */
     EarlyBuyoutPrepared = 'early_buyout_prepared',
+    /** @deprecated Moved to harmonized states */
     EarlyBuyoutSent = 'early_buyout_sent',
+    /** @deprecated Moved to harmonized states */
     LesseeChangePrepared = 'lessee_change_prepared',
+    /** @deprecated Moved to harmonized states */
     LesseeChanged = 'lessee_changed',
+    /** @deprecated Moved to harmonized states */
     PaidOff = 'paid_off',
     PayoutPrepared = 'payout_prepared',
     Processing = 'processing',
     Rejected = 'rejected',
+    /** @deprecated Moved to harmonized states */
     RenewalRequested = 'renewal_requested',
+    /** @deprecated Moved to harmonized states */
     Renewed = 'renewed',
     SignedContractApproved = 'signed_contract_approved',
     SignedContractCompleted = 'signed_contract_completed',
     SignedContractReceived = 'signed_contract_received',
-    Soft4leaseExported = 'soft4lease_exported',
 }
 
 /** Valid types suggested lease calculations */
@@ -1345,6 +1506,7 @@ export enum NotificationEventTypeEnum {
     ContractSent = 'ContractSent',
     EarlyBuyoutPaymentPaid = 'EarlyBuyoutPaymentPaid',
     ExternalSourceDealCreated = 'ExternalSourceDealCreated',
+    ExternalSourceProspectIdentified = 'ExternalSourceProspectIdentified',
     FirstPaymentPaid = 'FirstPaymentPaid',
     FirstPaymentRequested = 'FirstPaymentRequested',
     InactiveBeespecialDealFound = 'InactiveBeespecialDealFound',
@@ -1395,6 +1557,7 @@ export enum PaymentItemTypeEnum {
     FirstAnnuity = 'first_annuity',
     HandlingFee = 'handling_fee',
     KvoDepot = 'kvo_depot',
+    RemainingFirst = 'remaining_first',
     UpfrontVat = 'upfront_vat',
     VatFinancingFee = 'vat_financing_fee',
     VatFinancingFirstAnnuity = 'vat_financing_first_annuity',
@@ -1414,6 +1577,7 @@ export enum PaymentTypeEnum {
     EarlyBuyout = 'early_buyout',
     Fake = 'fake',
     First = 'first',
+    RemainingFirst = 'remaining_first',
 }
 
 export type PostCalculationBoundariesInput = {
@@ -1466,6 +1630,12 @@ export type RequestVatFinancingEarlyBuyoutInput = {
     leaseIds: Array<Scalars['ID']['input']>
 }
 
+/** Read out a quotation and convert it to lease properties */
+export type RequestVendorQuoteReadoutInput = {
+    advertisementUrl?: InputMaybe<Scalars['String']['input']>
+    file?: InputMaybe<Scalars['Upload']['input']>
+}
+
 export type RequestYearlyOverviewInput = {
     organizationId: Scalars['ID']['input']
     year: Scalars['Int']['input']
@@ -1475,10 +1645,21 @@ export type RevokeBankConsentInput = {
     token: Scalars['String']['input']
 }
 
-export enum SalesInvoiceTypesEnum {
+export enum SalesInvoiceStatusEnum {
+    Open = 'open',
+    PaidInFull = 'paid_in_full',
+    PendingApproval = 'pending_approval',
+    Rejected = 'rejected',
+    Unknown = 'unknown',
+    Voided = 'voided',
+}
+
+export enum SalesInvoiceTypeEnum {
     Activation = 'activation',
     ChangeCollectionDay = 'change_collection_day',
     ChangeLessee = 'change_lessee',
+    Dissolvement = 'dissolvement',
+    DissolvementPenalty = 'dissolvement_penalty',
     EarlyBuyout = 'early_buyout',
     IncreasedFirstAnnuity = 'increased_first_annuity',
     KvoDepot = 'kvo_depot',
@@ -1518,6 +1699,13 @@ export enum SigningPartyRolesEnum {
     Lessee = 'lessee',
     Surety = 'surety',
     Unknown = 'unknown',
+}
+
+/** Loyalty program tier */
+export enum TierEnum {
+    Bronze = 'bronze',
+    Gold = 'gold',
+    Silver = 'silver',
 }
 
 export type ToggleNotificationReadInput = {
@@ -1597,7 +1785,7 @@ export type UpdateLeaseGroupInput = {
     customTrackAndTraceRequired?: InputMaybe<Scalars['Boolean']['input']>
     /** Amount that customer pays up-front when the object is bought, optional when using monthlyBudget */
     downPayment?: InputMaybe<Scalars['Currency']['input']>
-    /** Amount that the customer pays up-front to the vender when the object is bought. */
+    /** Amount that the customer pays up-front to the vendor when the object is bought. */
     downPaymentToVendor?: InputMaybe<Scalars['Currency']['input']>
     /** Indicates if the external user enabled the down payment to vendor */
     downPaymentToVendorEnabledByExternalUser?: InputMaybe<
@@ -1704,7 +1892,7 @@ export type UpdateLeaseInput = {
     customTrackAndTraceRequired?: InputMaybe<Scalars['Boolean']['input']>
     /** Amount that customer pays up-front when the object is bought, optional when using monthlyBudget */
     downPayment?: InputMaybe<Scalars['Currency']['input']>
-    /** Amount that the customer pays up-front to the vender when the object is bought. */
+    /** Amount that the customer pays up-front to the vendor when the object is bought. */
     downPaymentToVendor?: InputMaybe<Scalars['Currency']['input']>
     /** Indicates if the external user enabled the down payment to vendor */
     downPaymentToVendorEnabledByExternalUser?: InputMaybe<
@@ -1831,19 +2019,23 @@ export type UpdateUserInput = {
 
 /** Properties for uploading files to an additional attachment */
 export type UploadAdditionalAttachmentInput = {
+    /** Will become required */
+    dealToken?: InputMaybe<Scalars['String']['input']>
     files: Array<Scalars['Upload']['input']>
     name?: InputMaybe<Scalars['String']['input']>
     source: UploadAttachmentSourceEnum
-    /** Authentication token of a Deal */
-    token: Scalars['String']['input']
+    /** Authentication token, if not supplied the normal session user will be used. */
+    token?: InputMaybe<Scalars['String']['input']>
 }
 
 /** Properties for uploading files to an attachment */
 export type UploadAttachmentInput = {
+    /** Will become required */
+    attachmentToken?: InputMaybe<Scalars['String']['input']>
     files: Array<Scalars['Upload']['input']>
     source: UploadAttachmentSourceEnum
-    /** Authentication token of an Attachment */
-    token: Scalars['String']['input']
+    /** Authentication token, if not supplied the normal session user will be used. */
+    token?: InputMaybe<Scalars['String']['input']>
 }
 
 /** Valid sources for uploading an attachment */
@@ -1862,15 +2054,30 @@ export type ValidateUboStatementFormDossierInput = {
     token: Scalars['String']['input']
 }
 
+export enum VendorQuoteReadoutStatusEnum {
+    Error = 'error',
+    Finished = 'finished',
+    NotStarted = 'not_started',
+    Started = 'started',
+}
+
+/** Internal type. DO NOT USE DIRECTLY. */
+type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] }
+/** Internal type. DO NOT USE DIRECTLY. */
+export type Incremental<T> =
+    | T
+    | {
+          [P in keyof T]?: P extends ' $fragmentName' | '__typename'
+              ? T[P]
+              : never
+      }
 export type CategoriesQueryVariables = Exact<{ [key: string]: never }>
 
 export type CategoriesQuery = {
-    __typename?: 'Query'
     categoryGroups: Array<{
-        __typename?: 'CategoryGroup'
         id: string
         name: string
-        categories: Array<{ __typename?: 'Category'; id: string; name: string }>
+        categories: Array<{ id: string; name: string }>
     }>
 }
 

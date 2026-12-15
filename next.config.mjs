@@ -5,9 +5,6 @@ const withNextra = nextra({
 })
 
 export default withNextra({
-    compiler: {
-        styledComponents: true,
-    },
     async redirects() {
         return [
             {

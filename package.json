@@ -20,35 +20,34 @@
     "author": "Beequip <info@beequip.com>",
     "license": "MIT",
     "engines": {
-        "node": ">=22"
+        "node": "26.x"
     },
     "packageManager": "pnpm@10.28.2",
     "dependencies": {
-        "@fortawesome/fontawesome-svg-core": "^7.2.0",
-        "@fortawesome/free-solid-svg-icons": "^7.2.0",
-        "@fortawesome/react-fontawesome": "^3.2.0",
-        "graphql": "^16.13.0",
+        "@fortawesome/fontawesome-svg-core": "^7.3.1",
+        "@fortawesome/free-solid-svg-icons": "^7.3.1",
+        "@fortawesome/react-fontawesome": "^3.5.0",
+        "graphql": "^17.1.0",
         "graphql-request": "^7.4.0",
-        "graphql-tag": "^2.12.6",
+        "graphql-tag": "^2.13.0",
         "next": "^16.1.6",
         "nextra": "^4.6.1",
         "nextra-theme-docs": "^4.6.1",
-        "react": "^19.2.4",
-        "react-dom": "^19.2.4",
-        "swr": "^2.4.1"
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "swr": "^2.5.1"
     },
     "devDependencies": {
-        "@eslint/js": "^9.39.3",
-        "@graphql-codegen/cli": "^6.1.2",
-        "@graphql-codegen/typescript-graphql-request": "^6.4.0",
-        "@graphql-codegen/typescript-operations": "^5.0.8",
-        "@trivago/prettier-plugin-sort-imports": "^6.0.2",
-        "@types/react": "^19.2.14",
-        "@types/styled-components": "^5.1.36",
-        "eslint": "^9.39.3",
-        "eslint-config-next": "^16.1.6",
-        "pagefind": "^1.4.0",
-        "prettier": "^3.8.1",
+        "@eslint/js": "^10.0.1",
+        "@graphql-codegen/cli": "^8.0.0",
+        "@graphql-codegen/typescript-graphql-request": "^8.0.2",
+        "@graphql-codegen/typescript-operations": "^7.0.4",
+        "@trivago/prettier-plugin-sort-imports": "^6.1.2",
+        "@types/react": "^19.3.3",
+        "eslint": "^10.16.0",
+        "eslint-config-next": "^16.5.1",
+        "pagefind": "^1.6.0",
+        "prettier": "^3.10.2",
         "typescript": "^5.9.3"
     }
 }

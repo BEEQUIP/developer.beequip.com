@@ -19,7 +19,7 @@ GraphQL in its essence is JSON over HTTP using POST requests.
 For example, this request retrieves all names of our category groups and returns it as JSON:
 
 ```bash
-curl -H "Authorization: Token sYymN5aL5WvidYaLLTMJwaix" -X POST -d " \ { \
+curl -H "Authorization: Token <your token>" -X POST -d " \ { \
     \"query\": \"query { categoryGroups { name } }\" \ } \" https://api.beequip.com/graphql
 ```
 
